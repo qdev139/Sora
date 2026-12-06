@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sora — input buffer for Geometry Dash</title>
+<meta name="description" content="Sora is a Geode mod for Geometry Dash: an input buffer that keeps your clicks on time, with path ghosts, wave assist and online configs. Windows and Android.">
+<link rel="canonical" href="https://qdev139.github.io/Sora/">
+<link rel="icon" type="image/webp" href="assets/img/sora-logo-nobg.webp">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sora">
+<meta property="og:title" content="Sora — input buffer for Geometry Dash">
+<meta property="og:description" content="A Geode mod that keeps your clicks on time. Path ghosts, wave assist, online configs.">
+<meta property="og:url" content="https://qdev139.github.io/Sora/">
+<meta property="og:image" content="https://qdev139.github.io/Sora/assets/img/sora-logo-bg.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0511">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<div class="space" aria-hidden="true"></div>
+<canvas id="petals" aria-hidden="true"></canvas>
+
+<nav class="glass">
+  <button class="brand" id="toTop" aria-label="Back to the top">
+    <span class="mark"><img src="assets/img/sora-logo-bg.webp" alt=""></span><b>SORA</b>
+  </button>
+  <div class="links">
+    <a href="#try">Settings</a><a href="#features">Features</a><a href="#online">Online</a><a href="#install">Install</a>
+    <a class="dl" href="#download">Download</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="glow"></div>
+  <img class="banner" id="banner" src="assets/img/sora-text-banner.webp" alt="Sora" fetchpriority="high">
+  <div class="scroll-hint">scroll<i></i></div>
+</header>
+
+<main class="wrap">
+  <section class="intro" id="download">
+    <div class="rv">
+      <h1>Every click, <em>right on time.</em></h1>
+      <p>Sora is an input buffer for Geometry Dash. Click a little early and it still counts: Sora holds the click and lands it on the right frame. Every gamemode, Windows and Android.</p>
+      <div class="cta">
+        <a class="btn" id="dl" href="downloads/dd3v.synca.geode" download>⬇ Download Sora</a>
+        <a class="btn ghost" id="src" href="downloads/synca-source.zip" download>Source code</a>
+      </div>
+      <div class="meta" id="meta">&nbsp;</div>
+    </div>
+    <div class="glass logo-card rv"><img src="assets/img/sora-logo-bg.webp" alt="Sora logo"></div>
+  </section>
+
+  <div class="stats" id="stats"></div>
+
+  <section id="try">
+    <h2 class="rv">Configure your settings freely</h2>
+    <p class="sub rv">Every part of Sora is yours to tune: the buffer window, each gamemode, the ghosts, the look. Nothing is locked, and you see the result right away in game.</p>
+    <div class="glass setup rv">
+      <div class="set-row"><span>Buffer window</span><input type="range" min="0" max="200" value="90" data-out="o1" data-unit=" ms"><b id="o1">90 ms</b></div>
+      <div class="set-row"><span>Release window</span><input type="range" min="0" max="200" value="60" data-out="o2" data-unit=" ms"><b id="o2">60 ms</b></div>
+      <div class="set-row"><span>Wave stroke evenness</span><input type="range" min="0" max="100" value="70" data-out="o3" data-unit="%"><b id="o3">70%</b></div>
+      <div class="set-toggles">
+        <label class="toggle"><input type="checkbox" checked><span class="sw"></span>Path ghost</label>
+        <label class="toggle"><input type="checkbox" checked><span class="sw"></span>Wave assist</label>
+        <label class="toggle"><input type="checkbox"><span class="sw"></span>P2 buffer</label>
+        <label class="toggle"><input type="checkbox" checked><span class="sw"></span>Sakura theme</label>
+      </div>
+      <div class="modes" id="modes"><button class="tab on">Cube</button><button class="tab">Ship</button><button class="tab">Ball</button><button class="tab">UFO</button><button class="tab">Wave</button><button class="tab">Robot</button><button class="tab">Spider</button><button class="tab">Swing</button></div>
+      <p class="hint">Per gamemode, with presets and slots to switch setups in one click.</p>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2 class="rv">Inside Sora</h2>
+    <p class="sub rv">The same things you find in the mod's menu.</p>
+    <div class="grid">
+      <div class="glass card rv"><div class="ico">⏱</div><h3>Input buffer</h3><p>Early clicks are held and sent on the right frame. Set the window per gamemode, and press and release work on their own.</p></div>
+      <div class="glass card rv"><div class="ico">👻</div><h3>Path ghost</h3><p>See where your jump lands before you take it, and where it would hit a spike.</p></div>
+      <div class="glass card rv"><div class="ico">〰</div><h3>Wave assist</h3><p>Even strokes through tight corridors, with Path follow at your own click rate.</p></div>
+      <div class="glass card rv"><div class="ico">🎮</div><h3>Every gamemode</h3><p>Cube, ship, ball, UFO, wave, robot, spider and swing, each with its own settings and a P2 switch for 2-player levels.</p></div>
+      <div class="glass card rv"><div class="ico">🌸</div><h3>Themes</h3><p>Pick the look of the menu and the buffer logo, from soft sakura to full galaxy.</p></div>
+      <div class="glass card rv"><div class="ico">☁</div><h3>Online configs</h3><p>Share your setup with one code, browse what others use, and grab it in one click.</p></div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <h2 class="rv">In game</h2>
+    <div class="shots">
+      <figure class="glass shot rv"><img src="assets/img/shot-path-ghost.png" alt="The path ghost showing a jump arc and a spike hit" loading="lazy"><figcaption><b>Path ghost.</b> Green is the jump you can take, the red X is where staying on the ground ends.</figcaption></figure>
+      <figure class="glass shot rv"><img src="assets/img/shot-wave.png" alt="Wave assist drawing an even zigzag through a spike corridor" loading="lazy"><figcaption><b>Wave assist.</b> Even strokes through a tight spike corridor.</figcaption></figure>
+    </div>
+    <div class="glass video rv"><video src="assets/video/showcase.mp4" controls preload="none" poster="assets/img/sora-logo-bg.webp" playsinline></video></div>
+  </section>
+
+  <section id="online">
+    <h2 class="rv">Sora Online</h2>
+    <p class="sub rv">The configs, macros and profiles people shared from the mod. Copy a config code and paste it in Sora's CONFIGS window, or share your own.</p>
+    <div class="glass online rv">
+      <div class="tabs" id="kinds">
+        <button class="tab on" data-kind="cfg">Configs</button>
+        <button class="tab" data-kind="macro">Macros</button>
+        <button class="tab" data-kind="profile">Profiles</button>
+      </div>
+      <div class="tools">
+        <input class="field" id="q" placeholder="Search by name or level" maxlength="40">
+        <input class="field" id="who" placeholder="Author" maxlength="24">
+        <select class="field" id="sort"><option value="popular">Popular</option><option value="new">Newest</option></select>
+      </div>
+      <div class="list" id="list"></div>
+      <div class="pager" id="pager"></div>
+      <details class="publish">
+        <summary>Share your config</summary>
+        <p class="sub" style="margin:8px 0 0">In Sora: CONFIGS, then COPY CODE. Paste it here.</p>
+        <div class="row"><input class="field" id="pName" placeholder="Name" maxlength="40"><input class="field" id="pAuthor" placeholder="Your name" maxlength="24"></div>
+        <input class="field" id="pDesc" placeholder="What it is good for (optional)" maxlength="200" style="width:100%;margin-bottom:8px">
+        <textarea class="field" id="pCode" placeholder="synca1;..."></textarea>
+        <div class="row"><button class="btn small" id="pSend">Publish</button></div>
+        <div class="msg" id="pMsg"></div>
+      </details>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 class="rv">Install</h2>
+    <div class="steps">
+      <div class="glass step rv"><p>Install <a href="https://geode-sdk.org" rel="noopener">Geode</a> for Geometry Dash <span class="gdv">2.2081</span>.</p></div>
+      <div class="glass step rv"><p>Download <b>dd3v.synca.geode</b> from this page.</p></div>
+      <div class="glass step rv"><p>In Geode, install it from file, or drop it in the mods folder.</p></div>
+      <div class="glass step rv"><p>Restart the game. Sora's button is in the pause menu.</p></div>
+    </div>
+    <div class="glass rename rv" style="margin-top:16px">
+      <img src="assets/img/sora-logo-bg.webp" alt="">
+      <p><b style="color:#fff">Synca is now Sora.</b> Same mod, new name. The mod id is still <code>dd3v.synca</code>, so Geode updates it in place and your settings stay.</p>
+    </div>
+  </section>
+
+  <section id="changes">
+    <h2 class="rv">What's new</h2>
+    <div class="glass log rv" id="log"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="socials">
+    <a class="btn ghost small" href="https://discord.gg/GnCNT2uCZZ" rel="noopener">Discord</a>
+    <a class="btn ghost small" href="https://www.youtube.com/" rel="noopener">YouTube</a>
+  </div>
+  Sora by dd3v · <a href="https://qdev139.github.io/Sora/">qdev139.github.io/Sora</a>
+</footer>
+
+<script src="data/release.js"></script>
+<script src="data/online.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
