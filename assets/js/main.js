@@ -111,140 +111,15 @@
     return '<h3>' + esc(v.version) + '</h3><ul>' + v.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>';
   }).join('') || '<p class="sub">No changes listed.</p>';
 
-  /* ---------- buffer demo ---------- */
-  (function () {
-    var cv = $('game'), g = cv.getContext('2d'), W = 960, H = 360, GROUND = 290, S = 40, PX = 200;
-    var SPEED = 380, GRAV = 2800, JUMP = 940, WINDOW = 0.22;
-    var bufBox = $('buf'), ghostBox = $('ghost');
-    var st, running = false, visible = true, last = 0, best = 0, nBuf = 0, nLost = 0, flash = [];
-    function reset() {
-      st = { y: GROUND - S, vy: 0, ground: true, rot: 0, x: 0, spikes: [], next: 700, held: false, dead: 0, score: 0, trail: [] };
-      spawnTo(W * 2);
-    }
-    function spawnTo(limit) {
-      while (st.next < st.x + limit) {
-        var pattern = Math.random();
-        st.spikes.push({ x: st.next });
-        if (pattern < .45) { st.spikes.push({ x: st.next + 268 + Math.random() * 18 }); st.next += 268; }   // landing then jump again right away
-        else if (pattern < .6) st.spikes.push({ x: st.next + S });
-        st.next += 420 + Math.random() * 260;
-      }
-    }
-    function landTime() { // seconds until the cube is back on the ground
-      if (st.ground) return 0;
-      var y0 = st.y, v = st.vy, a = GRAV / 2, b = v, cc = y0 - (GROUND - S);
-      return (-b + Math.sqrt(b * b - 4 * a * cc)) / (2 * a);
-    }
-    function jump() { st.vy = -JUMP; st.ground = false; }
-    function press() {
-      if (!running) { running = true; if (st.dead) reset(); return; }
-      if (st.dead) return;
-      if (st.ground) { jump(); return; }
-      if (bufBox.checked && landTime() <= WINDOW) { st.held = true; return; }
-      nLost++; $('cLost').textContent = nLost; pop('LOST', '#ff6b8a');
-    }
-    function pop(text, color) { flash.push({ text: text, color: color, t: 0, x: PX + S / 2, y: st.y - 16 }); }
-    function hit(sp) { var sx = sp.x - st.x; return PX + S - 8 > sx + 10 && PX + 8 < sx + S - 10 && st.y + S > GROUND - S + 14; }
-    function update(dt) {
-      if (!running || st.dead) { if (st.dead) { st.dead += dt; if (st.dead > 1.1) { reset(); } } return; }
-      st.x += SPEED * dt;
-      if (!st.ground) {
-        st.vy += GRAV * dt; st.y += st.vy * dt; st.rot += dt * 7;
-        if (st.y >= GROUND - S) {
-          st.y = GROUND - S; st.vy = 0; st.ground = true; st.rot = Math.round(st.rot / (Math.PI / 2)) * (Math.PI / 2);
-          if (st.held) { st.held = false; jump(); nBuf++; $('cBuf').textContent = nBuf; pop('BUFFERED', '#3dff9a'); }
-        }
-      }
-      st.trail.push({ x: st.x + PX + S / 2, y: st.y + S / 2 }); if (st.trail.length > 50) st.trail.shift();
-      for (var i = 0; i < st.spikes.length; i++) {
-        var sp = st.spikes[i];
-        if (!sp.passed && sp.x - st.x + S < PX) { sp.passed = true; st.score++; if (st.score > best) { best = st.score; $('cBest').textContent = best; } }
-        if (hit(sp)) { st.dead = 0.001; st.held = false; pop('✕', '#ff3b5c'); return; }
-      }
-      st.spikes = st.spikes.filter(function (s) { return s.x - st.x > -100; });
-      spawnTo(W * 2);
-      flash.forEach(function (f) { f.t += dt; f.x -= SPEED * dt * 0; f.y -= 40 * dt; });
-      flash = flash.filter(function (f) { return f.t < .9; });
-    }
-    function drawSpike(x) {
-      var gr = g.createLinearGradient(0, GROUND - S, 0, GROUND); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#1a1a40');
-      g.fillStyle = gr; g.strokeStyle = '#fff'; g.lineWidth = 3; g.shadowColor = '#fff'; g.shadowBlur = 10;
-      g.beginPath(); g.moveTo(x, GROUND); g.lineTo(x + S / 2, GROUND - S); g.lineTo(x + S, GROUND); g.closePath(); g.fill(); g.stroke(); g.shadowBlur = 0;
-    }
-    function ghostPath() { // from the current state, the jump you would take now (or the rest of this one)
-      var y = st.y, vy = st.ground ? -JUMP : st.vy, x = PX, pts = [], dt = 1 / 120, crash = null;
-      if (st.ground && !st.held) {
-        // ground run: where staying down hits a spike
-        for (var i = 0; i < st.spikes.length; i++) { var sx = st.spikes[i].x - st.x; if (sx > PX) { crash = sx + 6; break; } }
-      }
-      for (var k = 0; k < 140; k++) {
-        vy += GRAV * dt; y += vy * dt; x += SPEED * dt;
-        if (y >= GROUND - S) { y = GROUND - S; pts.push([x + S / 2, y + S / 2]); break; }
-        pts.push([x + S / 2, y + S / 2]);
-      }
-      return { pts: pts, crash: crash };
-    }
-    function draw() {
-      var bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2c2df0'); bg.addColorStop(1, '#2223c4');
-      g.fillStyle = bg; g.fillRect(0, 0, W, H);
-      g.fillStyle = 'rgba(0,0,40,.18)';
-      for (var i = -1; i < 6; i++) { var bx = i * 220 - (st.x * .3) % 220; g.fillRect(bx + 20, 20, 180, 120); g.fillRect(bx + 120, 160, 180, 100); }
-      g.fillStyle = '#0d14b8'; g.fillRect(0, GROUND, W, H - GROUND);
-      g.fillStyle = 'rgba(0,0,0,.25)'; for (i = -1; i < 7; i++) g.fillRect(i * 200 - st.x % 200, GROUND + 18, 6, H);
-      g.fillStyle = '#fff'; g.fillRect(0, GROUND - 1, W, 2);
-      st.spikes.forEach(function (sp) { var x = sp.x - st.x; if (x > -S && x < W) drawSpike(x); });
-      // trail
-      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 6; g.beginPath();
-      st.trail.forEach(function (p, i) { var x = p.x - st.x; if (i) g.lineTo(x, p.y); else g.moveTo(x, p.y); }); g.stroke();
-      // ghost
-      if (ghostBox.checked && !st.dead) {
-        var gp = ghostPath();
-        g.save(); g.lineWidth = 6; g.strokeStyle = '#3dff9a'; g.shadowColor = '#3dff9a'; g.shadowBlur = 8; g.setLineDash([4, 3]);
-        g.beginPath(); g.moveTo(PX + S / 2, st.y + S / 2); gp.pts.forEach(function (p) { g.lineTo(p[0], p[1]); }); g.stroke(); g.restore();
-        if (gp.crash !== null && gp.crash < W) {
-          g.save(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 4; g.setLineDash([2, 3]);
-          g.beginPath(); g.moveTo(PX + S, GROUND - S / 2); g.lineTo(gp.crash, GROUND - S / 2); g.stroke(); g.setLineDash([]);
-          g.strokeStyle = '#ff3b5c'; g.lineWidth = 6; var cx = gp.crash, cy = GROUND - S / 2;
-          g.beginPath(); g.moveTo(cx - 12, cy - 12); g.lineTo(cx + 12, cy + 12); g.moveTo(cx + 12, cy - 12); g.lineTo(cx - 12, cy + 12); g.stroke(); g.restore();
-        }
-      }
-      // cube
-      if (!st.dead || Math.floor(st.dead * 10) % 2) {
-        g.save(); g.translate(PX + S / 2, st.y + S / 2); g.rotate(st.rot);
-        g.fillStyle = '#000'; g.fillRect(-S / 2 - 2, -S / 2 - 2, S + 4, S + 4);
-        g.fillStyle = '#fff'; g.fillRect(-S / 2 + 1, -S / 2 + 1, S - 2, S - 2);
-        g.fillStyle = '#000'; g.fillRect(-11, -11, 22, 22); g.fillStyle = '#2c2df0'; g.fillRect(-8, -8, 16, 16);
-        g.fillStyle = '#ffb7dd'; g.fillRect(-4, -4, 8, 8); g.restore();
-      }
-      if (st.held) { g.strokeStyle = '#3dff9a'; g.lineWidth = 3; g.beginPath(); g.arc(PX + S / 2, st.y + S / 2, S * .9, 0, 6.28); g.stroke(); }
-      flash.forEach(function (f) {
-        g.globalAlpha = 1 - f.t / .9; g.fillStyle = f.color; g.font = '22px Bungee, sans-serif'; g.textAlign = 'center';
-        g.fillText(f.text, f.x, f.y); g.globalAlpha = 1;
-      });
-      g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.9)'; g.font = '20px Bungee, sans-serif'; g.fillText(String(st.score), 20, 36);
-      if (!running) {
-        g.fillStyle = 'rgba(10,4,20,.55)'; g.fillRect(0, 0, W, H);
-        g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '30px Bungee, sans-serif'; g.fillText('CLICK TO PLAY', W / 2, H / 2);
-        g.font = '700 16px Nunito, sans-serif'; g.fillStyle = '#ffc4e6'; g.fillText('click early in the air, Sora lands it for you', W / 2, H / 2 + 30);
-      }
-    }
-    function loop(t) {
-      var dt = Math.min(.033, (t - last) / 1000 || 0); last = t;
-      if (visible) { update(dt); draw(); }
-      requestAnimationFrame(loop);
-    }
-    reset(); draw();
-    cv.addEventListener('pointerdown', function (e) { e.preventDefault(); press(); });
-    document.addEventListener('keydown', function (e) {
-      if ((e.code === 'Space' || e.code === 'ArrowUp') && !/INPUT|TEXTAREA|SELECT|BUTTON/.test(document.activeElement.tagName)) {
-        var rc = cv.getBoundingClientRect(); if (rc.bottom < 0 || rc.top > innerHeight) return;
-        e.preventDefault(); if (!e.repeat) press();
-      }
-    });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (!visible) running = false; }).observe(cv);
-    requestAnimationFrame(loop);
-  })();
-
+  /* ---------- settings showcase ---------- */
+  document.querySelectorAll('.set-row input[type=range]').forEach(function (s) {
+    function paint() { s.style.setProperty('--v', (s.value - s.min) / (s.max - s.min) * 100 + '%'); $(s.dataset.out).textContent = s.value + s.dataset.unit; }
+    s.addEventListener('input', paint); paint();
+  });
+  $('modes').addEventListener('click', function (e) {
+    var b = e.target.closest('.tab'); if (!b) return;
+    this.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+  });
   /* ---------- Sora Online ---------- */
   (function () {
     var base = String(window.SORA_ONLINE_URL || '').replace(/\/+$/, '');

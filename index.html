@@ -29,7 +29,7 @@
     <span class="mark"><img src="assets/img/sora-logo-bg.webp" alt=""></span><b>SORA</b>
   </button>
   <div class="links">
-    <a href="#try">Try it</a><a href="#features">Features</a><a href="#online">Online</a><a href="#install">Install</a>
+    <a href="#try">Settings</a><a href="#features">Features</a><a href="#online">Online</a><a href="#install">Install</a>
     <a class="dl" href="#download">Download</a>
   </div>
 </nav>
@@ -57,18 +57,20 @@
   <div class="stats" id="stats"></div>
 
   <section id="try">
-    <h2 class="rv">Feel the buffer</h2>
-    <p class="sub rv">Click, tap or press Space to jump. Click while you are still in the air: with the buffer off the click is lost, with Sora on it waits and jumps the moment you land. The green line is the path ghost, like in the mod.</p>
-    <div class="glass demo rv">
-      <canvas id="game" width="960" height="360" aria-label="Buffer demo: click to jump"></canvas>
-      <div class="demo-bar">
-        <label class="toggle"><input type="checkbox" id="buf" checked><span class="sw"></span>Sora buffer</label>
-        <label class="toggle"><input type="checkbox" id="ghost" checked><span class="sw"></span>Path ghost</label>
-        <span class="chip">Buffered <b id="cBuf">0</b></span>
-        <span class="chip">Lost <b id="cLost">0</b></span>
-        <span class="chip">Best <b id="cBest">0</b></span>
-        <span class="hint">Click the game or press Space</span>
+    <h2 class="rv">Configure your settings freely</h2>
+    <p class="sub rv">Every part of Sora is yours to tune: the buffer window, each gamemode, the ghosts, the look. Nothing is locked, and you see the result right away in game.</p>
+    <div class="glass setup rv">
+      <div class="set-row"><span>Buffer window</span><input type="range" min="0" max="200" value="90" data-out="o1" data-unit=" ms"><b id="o1">90 ms</b></div>
+      <div class="set-row"><span>Release window</span><input type="range" min="0" max="200" value="60" data-out="o2" data-unit=" ms"><b id="o2">60 ms</b></div>
+      <div class="set-row"><span>Wave stroke evenness</span><input type="range" min="0" max="100" value="70" data-out="o3" data-unit="%"><b id="o3">70%</b></div>
+      <div class="set-toggles">
+        <label class="toggle"><input type="checkbox" checked><span class="sw"></span>Path ghost</label>
+        <label class="toggle"><input type="checkbox" checked><span class="sw"></span>Wave assist</label>
+        <label class="toggle"><input type="checkbox"><span class="sw"></span>P2 buffer</label>
+        <label class="toggle"><input type="checkbox" checked><span class="sw"></span>Sakura theme</label>
       </div>
+      <div class="modes" id="modes"><button class="tab on">Cube</button><button class="tab">Ship</button><button class="tab">Ball</button><button class="tab">UFO</button><button class="tab">Wave</button><button class="tab">Robot</button><button class="tab">Spider</button><button class="tab">Swing</button></div>
+      <p class="hint">Per gamemode, with presets and slots to switch setups in one click.</p>
     </div>
   </section>
 
